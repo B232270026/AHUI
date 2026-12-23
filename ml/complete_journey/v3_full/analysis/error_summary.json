@@ -1,0 +1,10 @@
+{
+  "test_samples": 97302,
+  "MAE": 15.892143254035547,
+  "RMSE": 21.44709402818297,
+  "median_absolute_error": 11.33642601477602,
+  "within_3_days_pct": 14.861976115598857,
+  "within_7_days_pct": 33.83075373579166,
+  "within_14_days_pct": 57.83539906682288,
+  "within_30_days_pct": 83.88316786910855
+}

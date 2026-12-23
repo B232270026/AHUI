@@ -182,3 +182,127 @@ def repurchase_metrics(
         encoding="utf-8"
     ) as file:
         return json.load(file)
+    
+
+# =========================================
+# Complete Journey V3 Full
+# =========================================
+
+import logging
+
+from services.repurchase_service import (
+    predict_complete_journey,
+    get_complete_journey_metrics
+)
+
+logger = logging.getLogger(__name__)
+
+
+class CompleteJourneyRequest(BaseModel):
+
+    mean_gap: float = Field(
+        ge=1, allow_inf_nan=False
+    )
+
+    median_gap: float = Field(
+        ge=1, allow_inf_nan=False
+    )
+
+    last_gap: float = Field(
+        ge=1, allow_inf_nan=False
+    )
+
+    gap_std: float = Field(
+        ge=0, allow_inf_nan=False
+    )
+
+    purchase_count: int = Field(ge=2)
+
+    household_mean_shopping_gap: float = Field(
+        gt=0, allow_inf_nan=False
+    )
+
+    mean_basket_size: float = Field(
+        gt=0, allow_inf_nan=False
+    )
+
+    department: str = Field(min_length=1)
+
+    commodity_desc: str = Field(min_length=1)
+
+
+@router.post("/complete-journey/repurchase")
+def complete_journey_repurchase(
+    request: CompleteJourneyRequest,
+    user: dict = Depends(get_current_user)
+):
+    try:
+        return predict_complete_journey(
+            request.model_dump()
+        )
+
+    except Exception:
+        logger.exception(
+            "Complete Journey prediction failed"
+        )
+
+        raise HTTPException(
+            status_code=503,
+            detail="Complete Journey model unavailable"
+        )
+
+
+@router.get("/complete-journey/metrics")
+def complete_journey_metrics(
+    user: dict = Depends(get_current_user)
+):
+    try:
+        return get_complete_journey_metrics()
+
+    except Exception:
+        logger.exception(
+            "Complete Journey metrics unavailable"
+        )
+
+        raise HTTPException(
+            status_code=503,
+            detail="Model metrics unavailable"
+        )
+
+
+
+# =========================================
+# Automatic household repurchase prediction
+# =========================================
+
+from database import products_collection
+
+from routers.products import check_household
+
+from services.repurchase_feature_service import (
+    build_household_repurchase_predictions
+)
+
+
+@router.get("/complete-journey/household")
+def predict_household_repurchase(
+    household_id: str,
+    user: dict = Depends(get_current_user)
+):
+
+    check_household(
+        household_id,
+        user
+    )
+
+    products = list(
+        products_collection.find({
+            "household_id": household_id
+        })
+    )
+
+    return build_household_repurchase_predictions(
+        household_id,
+        products
+    )
+

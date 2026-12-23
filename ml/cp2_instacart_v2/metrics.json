@@ -1,0 +1,49 @@
+{
+  "selected_model": "random_forest",
+  "selection_metric": "validation MAE (days)",
+  "selected_users": 5000,
+  "included_order_products_train": true,
+  "train_rows": 577397,
+  "validation_rows": 28878,
+  "test_rows": 30221,
+  "validation": {
+    "historical_mean": {
+      "MAE_days": 27.169602263452457,
+      "RMSE_days": 47.60152915258768,
+      "n": 28878
+    },
+    "linear_regression": {
+      "MAE_days": 21.81967277395527,
+      "RMSE_days": 38.90823128965775,
+      "n": 28878
+    },
+    "random_forest": {
+      "MAE_days": 21.08499998529992,
+      "RMSE_days": 38.29063418617817,
+      "n": 28878
+    }
+  },
+  "test": {
+    "historical_mean": {
+      "MAE_days": 28.35764788499345,
+      "RMSE_days": 49.60528124553663,
+      "n": 30221
+    },
+    "linear_regression": {
+      "MAE_days": 22.886775875833955,
+      "RMSE_days": 41.10436500772209,
+      "n": 30221
+    },
+    "random_forest": {
+      "MAE_days": 22.304572522980816,
+      "RMSE_days": 40.50238562311416,
+      "n": 30221
+    }
+  },
+  "versions": {
+    "pandas": "2.2.3",
+    "numpy": "2.2.6",
+    "scikit_learn": "1.6.1",
+    "joblib": "1.4.2"
+  }
+}

@@ -30,3 +30,43 @@ data/order_products__prior.csv
 data/order_products__train.csv
 data/orders.csv
 ml/cp2_instacart/train_features.csv
+
+/data/instacart/
+/data/complete_journey/
+/ml/cp2_instacart_v2/*.joblib
+/ml/complete_journey/*.joblib
+/ml/cp2_instacart_v2/smoke/
+/ml/complete_journey/smoke/
+.venv/
+__pycache__/
+
+# Python virtual environments
+.venv/
+.venv-*/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# Datasets and receipts
+/data/
+/receipts/
+
+# Frontend dependencies
+node_modules/
+.next/
+# Virtual environments
+.venv/
+.venv-*/
+
+# ML trial models
+/ml/complete_journey/smoke/
+/ml/complete_journey/v2/
+/ml/cp2_instacart_v2/smoke/ 

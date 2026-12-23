@@ -1,0 +1,72 @@
+{
+  "dataset": "Complete Journey",
+  "selected_model": "rf_common",
+  "selection_metric": "validation MAE (days)",
+  "households": 2277,
+  "train_last_target_day": 497,
+  "validation_last_target_day": 604,
+  "train_rows": 447438,
+  "validation_rows": 93327,
+  "test_rows": 97302,
+  "validation": {
+    "historical_mean": {
+      "MAE_days": 40.199888301176884,
+      "RMSE_days": 75.10549908801462,
+      "n": 93327
+    },
+    "historical_median": {
+      "MAE_days": 34.59180087220204,
+      "RMSE_days": 72.3962982665563,
+      "n": 93327
+    },
+    "linear_common": {
+      "MAE_days": 20.01727892693908,
+      "RMSE_days": 25.35375210835866,
+      "n": 93327
+    },
+    "rf_common": {
+      "MAE_days": 17.033407325446802,
+      "RMSE_days": 23.044574166948426,
+      "n": 93327
+    },
+    "rf_enhanced": {
+      "MAE_days": 17.033732322077817,
+      "RMSE_days": 23.005336954869907,
+      "n": 93327
+    }
+  },
+  "test": {
+    "historical_mean": {
+      "MAE_days": 47.61661229208997,
+      "RMSE_days": 89.51287390311208,
+      "n": 97302
+    },
+    "historical_median": {
+      "MAE_days": 39.96226696265236,
+      "RMSE_days": 85.71396833504834,
+      "n": 97302
+    },
+    "linear_common": {
+      "MAE_days": 18.075664212029217,
+      "RMSE_days": 22.88817179535977,
+      "n": 97302
+    },
+    "rf_common": {
+      "MAE_days": 15.892143254035547,
+      "RMSE_days": 21.44709402818297,
+      "n": 97302
+    },
+    "rf_enhanced": {
+      "MAE_days": 15.896883790598592,
+      "RMSE_days": 21.43242364554472,
+      "n": 97302
+    }
+  },
+  "versions": {
+    "pandas": "2.2.3",
+    "numpy": "2.2.6",
+    "scikit_learn": "1.6.1",
+    "joblib": "1.4.2"
+  },
+  "limitation": "Only observed repeat purchases; not inventory depletion or all products."
+}
