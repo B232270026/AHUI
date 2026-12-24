@@ -16,6 +16,9 @@ import {
 
 import api from "@/lib/api";
 import BottomNav from "@/components/BottomNav";
+
+import CompleteJourneyCard from "@/components/CompleteJourneyCard";
+
 import { toast } from "sonner";
 
 interface CatalogProduct {
@@ -824,6 +827,8 @@ export default function AnalyticsPage() {
       </section>
 
       </details>
+
+      <CompleteJourneyCard />
 
       <BottomNav />
 

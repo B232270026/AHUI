@@ -1,0 +1,20 @@
+{
+    "agent": {
+        "total_tests": 10,
+        "successful_tests": 9,
+        "failed_tests": 1,
+        "scored_tests": 1,
+        "execution_success_rate": 90.0
+    },
+    "receipt": {
+        "total_tests": 10,
+        "successful_tests": 10,
+        "failed_tests": 0,
+        "scored_tests": 10,
+        "execution_success_rate": 100.0
+    },
+    "total_tests": 20,
+    "successful_tests": 19,
+    "execution_success_rate": 95.0,
+    "note": "Execution success does not represent answer correctness or extraction accuracy."
+}
