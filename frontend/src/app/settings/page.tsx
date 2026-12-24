@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import {
   User,
+  Bell,
   House,
   Users,
   Wallet,
@@ -214,22 +215,14 @@ export default function SettingsPage() {
         {/* Header */}
 
         <header className="mb-7">
-          <p className="text-sm text-gray-500">
-            AHUI · Smart Living
-          </p>
-
-          <h1 className="text-3xl font-bold mt-2">
-            Тохиргоо
-          </h1>
-
-          <p className="text-sm text-gray-500 mt-2">
-            Өөрийн бүртгэл болон өрхийн мэдээллээ удирдах
-          </p>
+          <p className="text-sm text-gray-500">AHUI · Таны өрхийн орон зай</p>
+          <h1 className="text-3xl font-bold mt-2">Профайл</h1>
+          <p className="text-sm text-gray-500 mt-2">Бүртгэл, өрх болон мэдэгдлийн тохиргоогоо эндээс удирдаарай.</p>
         </header>
 
         {/* Profile */}
 
-        <section className="bg-white rounded-3xl p-5 mb-5">
+        <section aria-labelledby="profile-heading" className="bg-white rounded-3xl p-5 mb-8 border border-[#e8e5ed]">
 
           <div className="flex items-center gap-4">
 
@@ -243,7 +236,7 @@ export default function SettingsPage() {
 
             <div className="flex-1 min-w-0">
 
-              <h2 className="text-lg font-bold">
+              <h2 id="profile-heading" className="text-lg font-bold">
                 {user?.name || "Хэрэглэгч"}
               </h2>
 
@@ -265,7 +258,7 @@ export default function SettingsPage() {
 
         {/* Household settings */}
 
-        <section className="bg-white rounded-3xl p-5 mb-5">
+        <section aria-labelledby="household-heading" className="bg-white rounded-3xl p-5 mb-5 border border-[#e8e5ed]">
 
           <div className="flex items-center gap-3 mb-5">
 
@@ -274,7 +267,7 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <h2 className="font-bold">
+              <h2 id="household-heading" className="font-bold">
                 Өрхийн мэдээлэл
               </h2>
 
@@ -398,6 +391,7 @@ export default function SettingsPage() {
         {/* Family */}
 
         <button
+          aria-label="Гэр бүлийн гишүүдийг удирдах"
           onClick={() => router.push("/family")}
           className="w-full bg-white rounded-3xl p-5 mb-5 flex items-center gap-3 text-left"
         >
@@ -424,10 +418,19 @@ export default function SettingsPage() {
 
         {/* Push Notification */}
 
-        <NotificationSettings />
+        <section aria-labelledby="notifications-heading" className="mb-8">
+          <div className="flex items-center gap-2 mb-3 px-1">
+            <Bell size={18} aria-hidden="true" />
+            <h2 id="notifications-heading" className="font-bold">Мэдэгдэл</h2>
+          </div>
+          <p className="text-sm text-gray-500 mb-4 px-1">Сануулгын жагсаалт навигацийн хонхонд харагдана. Доорх тохиргоо нь төхөөрөмжийн push мэдэгдлийг удирдана.</p>
+          <NotificationSettings />
+        </section>
 
         {/* ML Analytics */}
 
+        <section aria-labelledby="more-heading" className="mb-3">
+        <h2 id="more-heading" className="font-bold mb-3 px-1">Нэмэлт</h2>
         <button
           onClick={() => router.push("/analytics")}
           className="w-full bg-white rounded-3xl p-5 mb-5 flex items-center gap-3 text-left"
@@ -455,7 +458,7 @@ export default function SettingsPage() {
 
         {/* Privacy */}
 
-        <section className="bg-white rounded-3xl p-5 mb-5">
+        <section className="bg-white rounded-3xl p-5 mb-5 border border-[#e8e5ed]">
 
           <div className="flex items-center gap-3 mb-4">
 
@@ -497,6 +500,7 @@ export default function SettingsPage() {
 
           </div>
 
+        </section>
         </section>
 
         {/* Logout */}

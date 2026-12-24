@@ -14,6 +14,7 @@ import {
   Loader2,
   TrendingDown,
   Pencil,
+  Check,
 } from "lucide-react";
 
 import api from "@/lib/api";
@@ -33,6 +34,8 @@ interface ConsumptionPrediction {
   validation_mae_linear?: number | null;
 }
 
+type PurchasePriority = "essential" | "regular" | "optional";
+
 interface Product {
   _id: string;
   name: string;
@@ -44,6 +47,7 @@ interface Product {
   price: number;
   remaining_percentage: number;
   status: string;
+  purchase_priority?: PurchasePriority;
   consumption_prediction?: ConsumptionPrediction;
 }
 
@@ -60,12 +64,6 @@ function formatForecastDate(value: string | null) {
   return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString("mn-MN", {
     timeZone: "Asia/Ulaanbaatar", year: "numeric", month: "short", day: "numeric",
   });
-}
-
-function predictionMethodLabel(method?: string | null) {
-  if (method === "linear_regression") return "Linear Regression";
-  if (method === "historical_mean") return "Хэрэглээний түүхийн дундаж";
-  return "Өрхийн хэрэглээний тооцоолол";
 }
 
 const categories = [
@@ -86,6 +84,25 @@ const unitLabels: Record<string, string> = {
   pcs: "ш",
 };
 
+const categoryLabels: Record<string, string> = {
+  healthcare: "Эрүүл мэнд",
+  "alcoholic beverages": "Согтууруулах ундаа",
+  food: "Хүнс",
+  dairy: "Сүүн бүтээгдэхүүн",
+  meat: "Мах, махан бүтээгдэхүүн",
+  "fruits and vegetables": "Жимс, ногоо",
+  beverages: "Ундаа",
+  household: "Ахуйн хэрэглээ",
+  cleaning: "Цэвэрлэгээ",
+  "personal care": "Ариун цэвэр",
+};
+
+const purchasePriorityLabels: Record<PurchasePriority, string> = {
+  essential: "Зайлшгүй хэрэгцээ",
+  regular: "Тогтмол хэрэгцээ",
+  optional: "Сонголтот",
+};
+
 const initialForm = {
   name: "",
   category: "Хүнс",
@@ -94,6 +111,7 @@ const initialForm = {
   full_quantity: 1000,
   min_quantity: 250,
   price: 0,
+  purchase_priority: "regular" as PurchasePriority,
 };
 
 export default function InventoryPage() {
@@ -112,6 +130,8 @@ export default function InventoryPage() {
   const [updatingId, setUpdatingId] = useState<string | null>(
     null
   );
+  const [editingQuantityId, setEditingQuantityId] = useState<string | null>(null);
+  const [exactQuantity, setExactQuantity] = useState("");
 
   const [form, setForm] = useState(initialForm);
 
@@ -210,13 +230,13 @@ export default function InventoryPage() {
   async function updateQuantity(
     productId: string,
     quantity: number
-  ) {
+  ): Promise<boolean> {
     if (!Number.isFinite(quantity) || quantity < 0) {
       toast.error("Хэмжээ буруу байна");
-      return;
+      return false;
     }
 
-    if (updatingId) return;
+    if (updatingId) return false;
 
     setUpdatingId(productId);
 
@@ -235,8 +255,29 @@ export default function InventoryPage() {
       );
 
       toast.success("Үлдэгдэл шинэчлэгдлээ");
+      return true;
     } catch {
       toast.error("Үлдэгдэл шинэчлэхэд алдаа гарлаа");
+      return false;
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
+  async function updatePurchasePriority(product: Product, priority: PurchasePriority) {
+    if (updatingId) return;
+    setUpdatingId(product._id);
+    try {
+      const response = await api.patch(`/products/${product._id}`, {
+        quantity: product.quantity,
+        purchase_priority: priority,
+      });
+      setProducts((previous) => previous.map((item) =>
+        item._id === product._id ? response.data : item
+      ));
+      toast.success("Хэрэгцээний түвшин шинэчлэгдлээ");
+    } catch {
+      toast.error("Хэрэгцээний түвшин хадгалагдсангүй");
     } finally {
       setUpdatingId(null);
     }
@@ -264,33 +305,31 @@ export default function InventoryPage() {
     updateQuantity(product._id, quantity);
   }
 
-  // Нарийн хэмжээ оруулах
+  // Нарийн үлдэгдлийг картан дээр шууд оруулах
+  function openExactQuantity(product: Product) {
+    setEditingQuantityId(product._id);
+    setExactQuantity(String(product.quantity));
+  }
 
-  function updateExactQuantity(product: Product) {
-    const value = window.prompt(
-      `Одоогийн үлдэгдэл (${
-        unitLabels[product.unit] || product.unit
-      })`,
-      String(product.quantity)
-    );
-
-    if (value === null) return;
-
-    if (!value.trim()) {
-      toast.error("Хэмжээ оруулна уу");
+  async function saveExactQuantity(product: Product) {
+    if (!exactQuantity.trim()) {
+      toast.error("Одоогийн үлдэгдлээ оруулна уу");
       return;
     }
 
-    const quantity = Number(value);
-
+    const quantity = Number(exactQuantity);
     if (!Number.isFinite(quantity) || quantity < 0) {
-      toast.error("Зөв хэмжээ оруулна уу");
+      toast.error("0 буюу түүнээс их зөв тоо оруулна уу");
       return;
     }
 
-    if (quantity === product.quantity) return;
+    if (quantity === product.quantity) {
+      setEditingQuantityId(null);
+      return;
+    }
 
-    updateQuantity(product._id, quantity);
+    const saved = await updateQuantity(product._id, quantity);
+    if (saved) setEditingQuantityId(null);
   }
 
   // Бүтээгдэхүүн устгах
@@ -620,7 +659,7 @@ export default function InventoryPage() {
                 </h3>
 
                 <p className="text-xs text-gray-500 mt-1">
-                  {product.category}
+                  {categoryLabels[product.category.toLowerCase()] || product.category}
                 </p>
 
                 <span
@@ -630,6 +669,23 @@ export default function InventoryPage() {
                 >
                   {getStatusText(product.status)}
                 </span>
+
+                <label className="mt-3 flex flex-col gap-1 text-xs text-gray-600">
+                  Худалдан авах хэрэгцээ
+                  <select
+                    aria-label={`${product.name} худалдан авах хэрэгцээ`}
+                    className="rounded-lg border border-[#e4dff2] bg-white px-2 py-2 text-sm text-[#292542]"
+                    value={product.purchase_priority || "regular"}
+                    disabled={updatingId !== null}
+                    onChange={(event) => updatePurchasePriority(
+                      product, event.target.value as PurchasePriority
+                    )}
+                  >
+                    {Object.entries(purchasePriorityLabels).map(([value, label]) => (
+                      <option key={value} value={value}>{label}</option>
+                    ))}
+                  </select>
+                </label>
 
               </div>
 
@@ -695,72 +751,12 @@ export default function InventoryPage() {
 
             </div>
 
-            {/* Personalized consumption prediction */}
-            {product.consumption_prediction ? (
-              <div className="bg-[#eee9ff] rounded-xl p-4 mt-4">
-                <div className="flex items-center gap-2">
-                  <Clock size={17} className="shrink-0" />
-                  <p className="text-xs font-bold text-[#292542]">ӨРХИЙН ХУВЬЧИЛСАН ТААМАГЛАЛ</p>
-                </div>
-
-                {product.consumption_prediction.prediction_status === "empty" ? (
-                  <p className="text-sm text-red-700 mt-2">Бүртгэгдсэн нөөц дууссан байна.</p>
-                ) : product.consumption_prediction.prediction_status === "estimated" &&
-                    product.consumption_prediction.estimated_days_remaining != null ? (
-                  <>
-                    <div className="mt-3">
-                      {product.consumption_prediction.estimated_days_remaining <= 0 ? (
-                        <p className="text-lg font-bold text-amber-800">Дууссан байж болзошгүй</p>
-                      ) : (
-                        <p className="text-2xl font-bold text-[#292542]">
-                          {product.consumption_prediction.estimated_days_remaining} хоног
-                        </p>
-                      )}
-                      {hasUpcomingPrediction(product) && (
-                        <p className="text-xs font-medium text-amber-800 mt-2">Удахгүй дуусах төлөвтэй. Бодит үлдэгдлээ шалгана уу.</p>
-                      )}
-                    </div>
-
-                    {product.consumption_prediction.estimated_empty_date && (
-                      <p className="text-xs text-gray-600 mt-2">
-                        Таамагласан дуусах огноо: {formatForecastDate(product.consumption_prediction.estimated_empty_date) || "Тодорхойгүй"}
-                      </p>
-                    )}
-                    {product.consumption_prediction.average_daily_consumption != null && (
-                      <p className="text-xs text-gray-600 mt-2">
-                        Өдрийн тооцоолсон хэрэглээ: {formatQuantity(product.consumption_prediction.average_daily_consumption)} {unitLabels[product.unit] || product.unit}
-                      </p>
-                    )}
-                    <p className="text-xs text-gray-600 mt-2">
-                      Арга: <strong>{predictionMethodLabel(product.consumption_prediction.prediction_method)}</strong>
-                    </p>
-                    <p className="text-xs text-gray-500 mt-2">
-                      Хэрэглээний бүртгэл: {product.consumption_prediction.history_count}
-                      {product.consumption_prediction.observed_days != null &&
-                        " · Ажигласан хугацаа: " + product.consumption_prediction.observed_days + " хоног"}
-                    </p>
-                    <p className="text-xs text-gray-500 mt-2 leading-relaxed">Энэ бол танай өрхийн бүртгэлд тулгуурласан ойролцоо прогноз; нөөцийг автоматаар өөрчлөхгүй.</p>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-sm font-medium mt-2">Хэрэглээний мэдээлэл цуглуулж байна...</p>
-                    <p className="text-xs text-gray-500 mt-2">Бүртгэгдсэн хэрэглээ: {product.consumption_prediction.history_count}</p>
-                    <p className="text-xs text-gray-600 mt-2 leading-relaxed">
-                      Ихэвчлэн дор хаяж 3 өөр хугацааны хэрэглээний бүртгэл, 3 хоногийн ажиглалт хэрэгтэй.
-                      Үлдэгдлээ тогтмол шинэчилж таамаглалаа сайжруулаарай.
-                    </p>
-                  </>
-                )}
-              </div>
-            ) : (
-              <p className="text-xs text-gray-500 mt-4">Хэрэглээний таамаглалын мэдээлэл одоогоор байхгүй.</p>
-            )}
-
             {/* Quick Update */}
 
-            <p className="text-xs text-gray-500 mt-5 mb-2">
-              Үлдэгдэл шинэчлэх
+            <p className="text-sm font-medium mt-5 mb-1">
+              Үлдэгдлээ хурдан тохируулах
             </p>
+            <p className="text-xs text-gray-500 mb-2">Хувь нь бүтэн савлагаанаас тооцогдоно.</p>
 
             <div className="grid grid-cols-5 gap-2">
 
@@ -790,22 +786,89 @@ export default function InventoryPage() {
 
             {/* Exact Quantity */}
 
-            <button
-              disabled={updatingId !== null}
-              onClick={() => updateExactQuantity(product)}
-              className="w-full flex items-center justify-center gap-2 border border-[#e4dff2] rounded-xl py-3 mt-3 text-sm disabled:opacity-50"
-            >
-              {updatingId === product._id ? (
-                <Loader2
-                  size={16}
-                  className="animate-spin"
-                />
-              ) : (
-                <Pencil size={15} />
-              )}
+            {editingQuantityId === product._id ? (
+              <form
+                className="mt-3 rounded-2xl border border-[#e4dff2] bg-[#faf9fc] p-4"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void saveExactQuantity(product);
+                }}
+              >
+                <label htmlFor={`quantity-${product._id}`} className="block text-sm font-medium">
+                  Одоо хэд үлдсэн бэ?
+                </label>
+                <div className="mt-2 flex items-center gap-2">
+                  <input
+                    id={`quantity-${product._id}`}
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputMode="decimal"
+                    autoFocus
+                    value={exactQuantity}
+                    onChange={(event) => setExactQuantity(event.target.value)}
+                    aria-describedby={`quantity-help-${product._id}`}
+                    className="auth-input min-w-0 flex-1"
+                  />
+                  <span className="min-w-8 text-sm text-gray-600">{unitLabels[product.unit] || product.unit}</span>
+                </div>
+                <p id={`quantity-help-${product._id}`} className="mt-2 text-xs leading-5 text-gray-500">
+                  Үлдэгдэл багассан бол хэрэглээнд бүртгэгдэнэ. Худалдан авсан нэмэлт нөөцийг баримтаар бүртгүүлээрэй.
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" onClick={() => setEditingQuantityId(null)} className="secondary-button flex-1 py-2" disabled={updatingId !== null}>Болих</button>
+                  <button type="submit" className="primary-button flex-1 py-2 inline-flex items-center justify-center gap-2" disabled={updatingId !== null}>
+                    {updatingId === product._id ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
+                    Хадгалах
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <button
+                type="button"
+                disabled={updatingId !== null}
+                onClick={() => openExactQuantity(product)}
+                className="w-full min-h-12 flex items-center justify-center gap-2 border border-[#e4dff2] rounded-xl py-3 mt-3 text-sm hover:bg-[#faf9fc] disabled:opacity-50"
+                aria-label={`${product.name} үлдэгдлийг нарийн хэмжээгээр оруулах`}
+              >
+                <Pencil size={16} />
+                Үлдэгдлийг тоогоор оруулах
+              </button>
+            )}
 
-              Нарийн хэмжээ оруулах
-            </button>
+            {/* Personalized consumption prediction */}
+            {product.consumption_prediction && (
+              <div className="mt-4 rounded-xl border border-[#eeeaf5] p-3">
+                <div className="flex items-center gap-2 text-sm font-medium">
+                  <Clock size={16} className="shrink-0 text-[#705b9d]" />
+                  <span>Дуусах хугацааны тооцоо</span>
+                </div>
+                {product.consumption_prediction.prediction_status === "empty" ? (
+                  <p className="mt-2 text-sm text-red-700">Бүртгэсэн үлдэгдэл дууссан байна.</p>
+                ) : product.consumption_prediction.prediction_status === "estimated" &&
+                    product.consumption_prediction.estimated_days_remaining != null ? (
+                  <>
+                    <p className="mt-2 font-semibold">
+                      {product.consumption_prediction.estimated_days_remaining <= 0
+                        ? "Дууссан байж болзошгүй"
+                        : `Ойролцоогоор ${formatQuantity(product.consumption_prediction.estimated_days_remaining)} хоног`}
+                    </p>
+                    {product.consumption_prediction.estimated_empty_date && (
+                      <p className="mt-1 text-xs text-gray-600">
+                        Тооцоолсон огноо: {formatForecastDate(product.consumption_prediction.estimated_empty_date) || "Тодорхойгүй"}
+                      </p>
+                    )}
+                    {hasUpcomingPrediction(product) && (
+                      <p className="mt-2 text-xs text-amber-800">Үлдэгдлээ шалгаарай. Энэ нь ойролцоо тооцоо юм.</p>
+                    )}
+                  </>
+                ) : (
+                  <p className="mt-2 text-xs leading-5 text-gray-600">
+                    Хэрэглээгээ хэд хэдэн удаа, өөр өөр өдөр бүртгэсний дараа дуусах хугацааг тооцно. Одоогоор бүртгэсэн хэрэглээ: {product.consumption_prediction.history_count}.
+                  </p>
+                )}
+              </div>
+            )}
 
           </article>
         ))}
@@ -876,6 +939,25 @@ export default function InventoryPage() {
                     </option>
                   ))}
                 </select>
+              </label>
+
+              <label className="block text-sm">
+                Худалдан авах хэрэгцээ
+                <select
+                  className="auth-input mt-2"
+                  value={form.purchase_priority}
+                  onChange={(event) => setForm({
+                    ...form,
+                    purchase_priority: event.target.value as PurchasePriority,
+                  })}
+                >
+                  {Object.entries(purchasePriorityLabels).map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
+                <span className="block mt-1 text-xs text-gray-500">
+                  Барааны нэр, ангиллаар нь AHUI таамаглахгүй. Та өөрөө сонгоно.
+                </span>
               </label>
 
               <label className="block text-sm">

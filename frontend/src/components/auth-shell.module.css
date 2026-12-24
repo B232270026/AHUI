@@ -4,8 +4,8 @@
   align-items: center;
   justify-content: center;
   padding: 32px;
-  background: #f6f3fa;
-  color: #29243d;
+  background: var(--color-background);
+  color: var(--color-foreground);
 }
 
 .container {
@@ -15,9 +15,10 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   background: #ffffff;
-  border-radius: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-dialog);
   overflow: hidden;
-  box-shadow: 0 24px 80px rgba(41, 36, 61, 0.08);
+  box-shadow: var(--shadow-panel);
 }
 
 .brand {
@@ -136,32 +137,32 @@
   min-height: 52px;
   padding: 14px 16px;
   border: 1px solid #e4deed;
-  border-radius: 14px;
-  background: #f8f6fb;
-  color: #29243d;
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+  color: var(--color-foreground);
   outline: none;
   transition: 0.2s;
 }
 
 .formContent :global(.auth-input):focus {
-  border-color: #9079ca;
+  border-color: var(--color-brand-600);
   background: white;
-  box-shadow: 0 0 0 4px #eee7fa;
+  box-shadow: var(--focus-ring);
 }
 
 .formContent :global(.primary-button) {
   width: 100%;
   min-height: 54px;
   border: none;
-  border-radius: 14px;
-  background: #29243d;
+  border-radius: var(--radius-control);
+  background: var(--color-brand-950);
   color: #ffffff;
   font-weight: 600;
   transition: 0.2s;
 }
 
 .formContent :global(.primary-button):hover {
-  background: #453858;
+  background: var(--color-brand-700);
   transform: translateY(-1px);
 }
 
@@ -172,7 +173,7 @@
 }
 
 .formContent a {
-  color: #7961b3;
+  color: var(--color-brand-700);
   font-weight: 700;
 }
 

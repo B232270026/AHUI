@@ -80,6 +80,7 @@ def build_shopping_list(products, budget, reminders):
             "estimated_price": estimated_price,
             "price_known": price_known,
             "priority": reminder["priority"],
+            "purchase_priority": reminder.get("purchase_priority", "regular"),
             "status": reminder["status"],
             "message": reminder["message"],
             "estimated_days_remaining": days,

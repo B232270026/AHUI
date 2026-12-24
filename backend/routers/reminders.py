@@ -27,22 +27,38 @@ def get_product_reminder(product, prediction=None):
 
     quantity = product["quantity"]
     minimum = product["min_quantity"]
+    purchase_priority = product.get("purchase_priority", "regular")
 
     if quantity <= 0:
-        priority, status = "high", "empty"
-        message = "Бүртгэгдсэн нөөц дууссан байна."
+        priority = {"essential": "high", "regular": "medium", "optional": "low"}.get(
+            purchase_priority, "medium"
+        )
+        status = "empty"
+        message = (
+            "Бүртгэгдсэн нөөц дууссан байна."
+            if purchase_priority != "optional"
+            else "Сонголтот бүтээгдэхүүний нөөц дууссан. Нэмж авах эсэхээ та шийдээрэй."
+        )
         days = 0
     elif days is not None and days <= 0:
-        priority, status = "high", "urgent"
+        priority = {"essential": "high", "regular": "medium", "optional": "low"}.get(
+            purchase_priority, "medium"
+        )
+        status = "urgent"
         message = "Таамгаар дууссан байж болзошгүй. Бодит үлдэгдлээ шалгаарай."
     elif days is not None and days <= URGENT_DAYS:
-        priority, status = "high", "urgent"
+        priority = {"essential": "high", "regular": "medium", "optional": "low"}.get(
+            purchase_priority, "medium"
+        )
+        status = "urgent"
         message = f"Ойролцоогоор {days:g} хоногийн нөөцтэй. Үлдэгдлээ шалгаарай."
     elif days is not None and days <= LOW_DAYS:
-        priority, status = "medium", "predicted_low"
+        priority = "low" if purchase_priority == "optional" else "medium"
+        status = "predicted_low"
         message = f"Ойролцоогоор {days:g} хоногийн дараа дуусах төлөвтэй."
     elif quantity <= minimum:
-        priority, status = "medium", "low"
+        priority = "low" if purchase_priority == "optional" else "medium"
+        status = "low"
         message = "Бүртгэгдсэн нөөц доод хязгаарт хүрсэн байна."
     else:
         return None
@@ -53,6 +69,7 @@ def get_product_reminder(product, prediction=None):
         "quantity": quantity,
         "unit": product["unit"],
         "priority": priority,
+        "purchase_priority": purchase_priority,
         "status": status,
         "message": message,
         "estimated_days_remaining": days,
@@ -67,8 +84,10 @@ def get_product_reminder(product, prediction=None):
 def reminder_sort_key(item):
     days = item.get("estimated_days_remaining")
     return (
-        0 if item["status"] == "empty" else 1,
-        0 if item["priority"] == "high" else 1,
+        {"essential": 0, "regular": 1, "optional": 2}.get(
+            item.get("purchase_priority", "regular"), 1
+        ),
+        {"high": 0, "medium": 1, "low": 2}.get(item["priority"], 1),
         days if days is not None else float("inf"),
         str(item["product_id"]),
     )

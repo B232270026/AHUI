@@ -188,12 +188,10 @@ export default function NotificationSettings() {
 
         <div className="flex-1">
 
-          <h2 className="font-bold">
-            Мэдэгдлийн тохиргоо
-          </h2>
+          <h3 className="font-bold">Төхөөрөмжийн мэдэгдэл</h3>
 
           <p className="text-xs text-gray-500 mt-1">
-            Өрхийн нөөцийн сануулга
+            Нөөцийн сануулгыг утас, компьютер дээрээ хүлээн авах
           </p>
 
         </div>
@@ -234,28 +232,21 @@ export default function NotificationSettings() {
 
       {!loading && !supported && (
         <div className="bg-amber-50 text-amber-700 rounded-xl p-4 mt-4 text-sm">
-          Таны browser push notification дэмжихгүй
-          байна. Chrome ашиглах эсвэл iPhone дээр
-          AHUI-г Home Screen-д суулгана уу.
+          Энэ хөтөч push мэдэгдлийг дэмжихгүй байна. Дэмждэг хөтөч эсвэл төхөөрөмжөөс нэвтэрнэ үү.
         </div>
       )}
 
-      <div className="bg-[#f8f5ee] rounded-xl p-4 mt-5">
-
-        <p className="text-sm font-medium">
-          Нөөцийн ухаалаг сануулга
+      {!loading && supported && !enabled && Notification.permission === "denied" && (
+        <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+          Мэдэгдлийг хөтчийн тохиргооноос зөвшөөрөөд дахин оролдоно уу.
         </p>
+      )}
 
-        <p className="text-xs text-gray-500 mt-2">
-          Бүтээгдэхүүний нөөц багасах болон
-          дуусах үед мэдэгдэл авах тохиргоо.
+      {!loading && supported && (
+        <p className="mt-4 text-sm text-gray-600" aria-live="polite">
+          Төлөв: <span className="font-semibold text-[#293d34]">{enabled ? "Асаалттай" : "Унтраалттай"}</span>
         </p>
-
-        <p className="text-xs mt-3 font-bold">
-          Төлөв: {enabled ? "Идэвхтэй" : "Идэвхгүй"}
-        </p>
-
-      </div>
+      )}
 
       {enabled && (
         <button
@@ -276,8 +267,8 @@ export default function NotificationSettings() {
         </button>
       )}
 
-      <p className="text-xs text-gray-400 mt-4">
-        Мэдэгдлийн зөвшөөрөл төхөөрөмж бүрд тусдаа байна.
+      <p className="text-xs text-gray-500 mt-4">
+        Мэдэгдлийн зөвшөөрөл төхөөрөмж, хөтөч тус бүрд тусдаа тохируулагдана.
       </p>
 
     </section>

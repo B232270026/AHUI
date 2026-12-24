@@ -11,8 +11,8 @@ export default function Onboarding() {
   const router = useRouter();
 
   const [name, setName] = useState("");
-  const [members, setMembers] = useState(2);
-  const [budget, setBudget] = useState(800000);
+  const [members, setMembers] = useState(1);
+  const [budget, setBudget] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
@@ -23,13 +23,19 @@ export default function Onboarding() {
       return;
     }
 
+    const monthlyBudget = Number(budget);
+    if (!budget || !Number.isFinite(monthlyBudget) || monthlyBudget <= 0) {
+      toast.error("Сарын төсвөө оруулна уу.");
+      return;
+    }
+
     setLoading(true);
 
     try {
       const response = await api.post("/households", {
         name,
         member_count: members,
-        monthly_budget: budget,
+        monthly_budget: monthlyBudget,
       });
 
       localStorage.setItem(
@@ -55,7 +61,7 @@ export default function Onboarding() {
           <Logo />
         </div>
 
-        <p className="text-xs text-[#b28a4d] font-bold mb-2">
+          <p className="text-xs text-[var(--color-brand-700)] font-bold mb-2">
           ӨРХИЙН ТОХИРГОО
         </p>
 
@@ -90,7 +96,11 @@ export default function Onboarding() {
               Өрхийн гишүүдийн тоо
             </div>
 
-            <div className="flex items-center justify-between bg-[#f8f5ee] rounded-2xl p-4">
+            <p className="text-xs text-gray-500 mb-3">
+              Таныг нэг гишүүнээр тооцлоо. Шаардлагатай бол тоог өөрчилнө үү.
+            </p>
+
+            <div className="flex items-center justify-between bg-[var(--color-lavender-100)] rounded-2xl p-4">
               <button
                 type="button"
                 aria-label="Гишүүн хасах"
@@ -130,14 +140,17 @@ export default function Onboarding() {
             <input
                 className="auth-input"
                 type="number"
-                min={0}
+                min={1}
+                step={1000}
+                inputMode="numeric"
+                placeholder="Сарын мөнгөн дүн"
                 value={budget}
-                onChange={(e) => setBudget(Number(e.target.value))}
+                onChange={(e) => setBudget(e.target.value)}
                 required
             />
 
             <p className="text-sm text-gray-500 mt-2">
-                {budget.toLocaleString()} ₮ / сар
+                {budget ? `${Number(budget).toLocaleString("mn-MN")} ₮ / сар` : "Та өөрийн сарын төсвийг оруулна уу."}
             </p>
             </label>
 

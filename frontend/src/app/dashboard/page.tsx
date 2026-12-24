@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Package, Wallet, Bell, ShoppingCart, Sparkles, LogOut, ArrowUpRight, ArrowRight, ScanLine, Clock, AlertTriangle } from "lucide-react";
+import { Package, Wallet, Bell, ShoppingCart, Sparkles, ArrowUpRight, ArrowRight, ScanLine, Clock, AlertTriangle } from "lucide-react";
 import api from "@/lib/api";
 import styles from "./dashboard.module.css";
 import { toast } from "sonner";
@@ -103,26 +103,19 @@ export default function Dashboard() {
   const urgentCount = reminders.filter((r) => r.priority === "high").length;
   const remaining = budget?.remaining_budget ?? 0;
   const spentPercent = Math.max(0, Math.min(100, budget?.used_percentage ?? 0));
-  const today = new Intl.DateTimeFormat("mn-MN", {
-    month: "long", day: "numeric", weekday: "long", timeZone: "Asia/Ulaanbaatar",
-  }).format(new Date());
+  const dateParts = new Intl.DateTimeFormat("en-US", {
+    month: "2-digit", day: "numeric", weekday: "long", timeZone: "Asia/Ulaanbaatar",
+  }).formatToParts(new Date());
+  const weekdays: Record<string, string> = {
+    Monday: "Даваа", Tuesday: "Мягмар", Wednesday: "Лхагва",
+    Thursday: "Пүрэв", Friday: "Баасан", Saturday: "Бямба", Sunday: "Ням",
+  };
+  const today = `${dateParts.find((part) => part.type === "month")?.value}-р сарын ${dateParts.find((part) => part.type === "day")?.value}, ${weekdays[dateParts.find((part) => part.type === "weekday")?.value ?? ""] ?? ""} гараг`;
   const money = (value: number) => value.toLocaleString("mn-MN") + " ₮";
   const openReminders = () => setOpenRemindersRequest((n) => n + 1);
 
   return (
     <main className={styles.page}>
-      <header className={styles.header}>
-        <div className={styles.brand}>
-          <img src="/logo.png" alt="AHUI" width={88} height={88} className={styles.brandLogo} />
-        </div>
-        <div className={styles.headerActions}>
-          <button type="button" onClick={openReminders} className={styles.iconButton} aria-label={`Сануулга: ${reminders.length}`}>
-            <Bell size={21} />{reminders.length > 0 && <span className={styles.notificationDot}>{reminders.length > 99 ? "99+" : reminders.length}</span>}
-          </button>
-          <button type="button" onClick={logout} aria-label="Гарах" className={styles.iconButton}><LogOut size={20} /></button>
-        </div>
-      </header>
-
       <div className={styles.greeting}>
         <div><div className={styles.kicker}>{today}</div><h1>Сайн уу, {name || "найз аа"}! <span>✦</span></h1><p>Өнөөдрийн ахуйгаа ухаалгаар төлөвлөе.</p></div>
         <span className={styles.live}><i /> Таны өрх</span>
@@ -131,10 +124,10 @@ export default function Dashboard() {
       <div className={styles.heroGrid}>
         <section className={styles.hero}>
           <div className={styles.heroBody}>
-            <span className={styles.aiPill}><Sparkles size={14} /> AHUI INTELLIGENCE</span>
+            <span className={styles.aiPill}><Sparkles size={14} /> ӨРХИЙН УХААЛАГ ТУСЛАХ</span>
             <h2>{reminders.length ? "Дуусахаас нь өмнө мэд." : "Өдөр тутмаа илүү хялбар болго."}</h2>
             <p>{reminders.length ? `${reminders.length} бүтээгдэхүүний нөөцийг шалгах цаг болжээ. AHUI таны хэрэглээний түүхэд тулгуурлан сануулна.` : "Нөөцөө бүртгэж, хэрэглээний түүхээ тогтмол шинэчлээрэй."}</p>
-            <button type="button" className={styles.heroButton} onClick={() => router.push("/assistant")}><Sparkles size={18} /> AI зөвлөгөө авах <ArrowUpRight size={17} /></button>
+            <button type="button" className={styles.heroButton} onClick={() => router.push("/assistant")}><Sparkles size={18} /> Зөвлөгөө авах <ArrowUpRight size={17} /></button>
           </div>
           <div className={styles.heroArt} aria-hidden="true">
             <div className={styles.orbit1} /><div className={styles.orbit2} />
@@ -149,7 +142,7 @@ export default function Dashboard() {
           <div className={styles.cardTop}><span><Wallet size={17} /> Сарын төсөв</span><button type="button" onClick={() => router.push("/budget")} aria-label="Төсөв харах"><ArrowUpRight size={19} /></button></div>
           <div className={styles.budgetInner}>
             <div><small>Үлдсэн төсөв</small><h2>{money(remaining)}</h2></div>
-            <div className={styles.ring} style={{background: `conic-gradient(#7967ed ${spentPercent}%, #eae7f4 0)`}}><div><b>{Math.round(spentPercent)}%</b><small>ашигласан</small></div></div>
+            <div className={styles.ring} style={{background: `conic-gradient(var(--color-brand-700) ${spentPercent}%, var(--color-lavender-200) 0)`}}><div><b>{Math.round(spentPercent)}%</b><small>ашигласан</small></div></div>
           </div>
           <div className={styles.budgetFooter}><div><small>Зарцуулсан</small><b>{money(budget?.total_spent ?? 0)}</b></div><div><small>Нийт төсөв</small><b>{money(budget?.monthly_budget ?? 0)}</b></div></div>
         </section>
@@ -157,7 +150,6 @@ export default function Dashboard() {
 
       <div className={styles.statGrid}>
         <button type="button" className={styles.stat} onClick={() => router.push("/inventory")}><div className={styles.statIcon}><Package size={22} /></div><div><b>{products.length}</b><small>Бүтээгдэхүүн</small></div><ArrowUpRight className={styles.statArrow} size={16} /></button>
-        <button type="button" className={`${styles.stat} ${styles.alertStat}`} onClick={openReminders}><div className={styles.statIcon}><Bell size={22} /></div><div><b>{reminders.length}</b><small>Сануулга</small></div><ArrowUpRight className={styles.statArrow} size={16} /></button>
         <button type="button" className={`${styles.stat} ${styles.shopStat}`} onClick={() => router.push("/shopping")}><div className={styles.statIcon}><ShoppingCart size={22} /></div><div><b>{shoppingCount}</b><small>Авах зүйлс</small></div><ArrowUpRight className={styles.statArrow} size={16} /></button>
       </div>
 
@@ -180,7 +172,7 @@ export default function Dashboard() {
             const percent = Math.max(0, Math.min(100, Number(p.remaining_percentage) || 0));
             return <div key={p._id} className={styles.productRow}>
               <div className={styles.productTop}><span className={styles.productName}><Package size={17} /> <b>{p.name}</b></span><small>{p.quantity} {p.unit}</small></div>
-              <div className={styles.productBar}><div style={{width: `${percent}%`, background: p.status === "normal" ? "#7967ed" : "#ee9953"}} /></div>
+              <div className={styles.productBar}><div style={{width: `${percent}%`, background: p.status === "normal" ? "var(--color-brand-700)" : "var(--color-warning)"}} /></div>
             </div>;
           })}
         </section>

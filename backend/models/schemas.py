@@ -23,10 +23,12 @@ class ProductCreate(BaseModel):
     full_quantity: float = Field(gt=0)
     min_quantity: float = Field(ge=0)
     price: float = Field(default=0, ge=0)
+    purchase_priority: Literal["essential", "regular", "optional"] = "regular"
 
 
 class ProductUpdate(BaseModel):
     quantity: float = Field(ge=0)
+    purchase_priority: Optional[Literal["essential", "regular", "optional"]] = None
 
 
 class PurchaseCreate(BaseModel):

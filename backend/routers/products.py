@@ -38,6 +38,7 @@ def check_household(household_id, user):
 def product_response(product):
 
     product["_id"] = str(product["_id"])
+    product.setdefault("purchase_priority", "regular")
 
     percentage = (
         product["quantity"] /
@@ -135,12 +136,14 @@ def update_product(
 
     previous_quantity = product["quantity"]
     current_quantity = update.quantity
+    now = datetime.now(timezone.utc)
+    update_fields = {"quantity": current_quantity, "updated_at": now}
+    if update.purchase_priority is not None:
+        update_fields["purchase_priority"] = update.purchase_priority
 
     consumed_quantity = (
         previous_quantity - current_quantity
     )
-
-    now = datetime.now(timezone.utc)
 
     client = products_collection.database.client
 
@@ -154,10 +157,7 @@ def update_product(
                     "quantity": previous_quantity
                 },
                 {
-                    "$set": {
-                        "quantity": current_quantity,
-                        "updated_at": now
-                    }
+                    "$set": update_fields
                 },
                 session=session
             )

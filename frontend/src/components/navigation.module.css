@@ -1,13 +1,372 @@
-.dock{position:fixed;z-index:40;left:0;right:0;bottom:0;padding:0 12px max(10px,env(safe-area-inset-bottom));pointer-events:none}
-.dockInner{max-width:615px;margin:auto;background:#fff;border:1px solid #eae7f0;border-radius:24px;box-shadow:0 12px 42px #29254220;display:flex;align-items:center;justify-content:space-around;gap:3px;padding:8px 6px;pointer-events:auto}
-.tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#77788e;text-decoration:none;padding:4px 0;cursor:pointer;border-radius:15px}
-.tab:hover{color:#5d47cb}.tab:focus-visible{outline:2px solid #7967ed;outline-offset:1px}
-.tabIcon{width:39px;height:32px;display:grid;place-items:center;border-radius:13px;position:relative}
-.tabLabel{font-size:10px;font-weight:550;white-space:nowrap;line-height:1.4}
-.active{color:#5744bf}.active .tabIcon{background:#eee9ff}.active .tabLabel{font-weight:800}
-.scanTab .tabIcon{background:#292542;color:#fff}.scanTab.active .tabIcon{background:#7967ed;color:white}
-:global(body):has(.dock){background:#f7f6fb;color:#202238}
-:global(body):has(.dock) :global(.primary-button){background:#292542;color:white;border-radius:15px}
-:global(body):has(.dock) :global(.secondary-button){border-color:#ddd6ee;color:#5543b5}
-@media(max-width:420px){.dock{padding-left:5px;padding-right:5px}.dockInner{gap:0;padding:6px 2px;border-radius:19px}.tabIcon{width:34px;height:31px}.tabLabel{font-size:9px}.tabIcon svg{width:20px}}
-@media(max-width:350px){.tabLabel{font-size:8px}.tabIcon{width:31px}}
+.dock {
+  position: fixed;
+  z-index: 40;
+  inset: 0 auto 0 0;
+  width: 248px;
+  padding: 20px 14px;
+  pointer-events: none;
+}
+
+.topBar {
+  position: fixed;
+  z-index: 45;
+  top: max(12px, env(safe-area-inset-top));
+  right: 16px;
+  left: 264px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 58px;
+  padding: 7px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-dialog);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+
+.topBrand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-foreground);
+  text-decoration: none;
+}
+
+.topBrandLogo {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  object-fit: contain;
+}
+
+.topBrandCopy {
+  display: grid;
+  gap: 2px;
+}
+
+.topWordmark {
+  color: var(--color-brand-950);
+  font-size: 18px;
+  font-weight: 850;
+  letter-spacing: -.7px;
+  line-height: 1;
+}
+
+.topWordmark > span {
+  color: var(--color-brand-600);
+}
+
+.topBrandTag {
+  color: var(--color-muted);
+  font-size: 7px;
+  font-weight: 750;
+  letter-spacing: .6px;
+  white-space: nowrap;
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topProfile,
+.topAction {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-panel);
+  text-decoration: none;
+}
+
+.topProfile:hover,
+.topAction:hover {
+  background: var(--color-lavender-100);
+  color: var(--color-brand-700);
+}
+
+.topProfile:focus-visible,
+.topAction:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+.topAction .tabLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.topAction .tabIcon {
+  width: 24px;
+  height: 24px;
+  flex-basis: 24px;
+}
+
+.dockInner {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-dialog);
+  box-shadow: var(--shadow-panel);
+  pointer-events: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 8px;
+  color: var(--color-foreground);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brandLogo {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+.menu {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-muted);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tab:hover {
+  background: var(--color-background);
+  color: var(--color-brand-700);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+.tabIcon {
+  position: relative;
+  display: grid;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 10px;
+}
+
+.tabLabel {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 550;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.active {
+  background: var(--color-lavender-100);
+  color: var(--color-brand-700);
+}
+
+.active .tabLabel {
+  font-weight: 700;
+}
+
+.scanTab .tabIcon {
+  background: var(--color-brand-950);
+  color: #fff;
+}
+
+.scanTab.active .tabIcon {
+  background: var(--color-brand-700);
+  color: #fff;
+}
+
+:global(body):has(.dock) {
+  padding-left: 248px;
+  padding-top: 84px;
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+
+:global(body):has(.dock) :global(.primary-button) {
+  border-radius: var(--radius-control);
+  background: var(--color-brand-950);
+  color: #fff;
+}
+
+:global(body):has(.dock) :global(.primary-button:hover) {
+  background: var(--color-brand-700);
+}
+
+:global(body):has(.dock) :global(.secondary-button) {
+  border-color: var(--color-brand-700);
+  color: var(--color-brand-700);
+}
+
+@media (max-width: 900px) {
+  .dock {
+    inset: auto 0 0;
+    width: auto;
+    padding: 0 12px max(10px, env(safe-area-inset-bottom));
+  }
+
+  .dockInner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    gap: 2px;
+    width: min(100%, 615px);
+    height: auto;
+    margin: auto;
+    padding: 7px 5px;
+    border-radius: 18px;
+  }
+
+  .brand {
+    display: none;
+  }
+
+  .topBar {
+    right: 10px;
+    left: 10px;
+    min-height: 56px;
+    padding: 6px 10px;
+    border-radius: 17px;
+  }
+
+  .menu {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    align-items: center;
+    justify-content: space-around;
+    gap: 1px;
+  }
+
+  .tab {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 48px;
+    padding: 3px 1px;
+    border-radius: 12px;
+    text-align: center;
+  }
+
+  .tabIcon {
+    flex-basis: 29px;
+    width: 34px;
+    height: 29px;
+    border-radius: 10px;
+  }
+
+  .tabLabel {
+    max-width: 100%;
+    font-size: 10px;
+  }
+
+  :global(body):has(.dock) {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 390px) {
+  .dock {
+    padding-right: 5px;
+    padding-left: 5px;
+  }
+
+  .dockInner {
+    gap: 0;
+    padding: 6px 2px;
+  }
+
+  .tabIcon {
+    width: 31px;
+  }
+
+  .tabLabel {
+    font-size: 9px;
+  }
+}
+
+.tab.topAction {
+  display: grid;
+  flex: 0 0 42px;
+  flex-direction: row;
+  width: 42px;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  box-shadow: var(--shadow-panel);
+}
+
+.tab.topAction:hover {
+  background: var(--color-lavender-100);
+  color: var(--color-brand-700);
+}
+
+@media (max-width: 390px) {
+  .topBrandLogo {
+    width: 34px;
+    height: 34px;
+  }
+
+  .topBar {
+    min-height: 52px;
+    padding-right: 7px;
+    padding-left: 8px;
+  }
+
+  .topProfile,
+  .tab.topAction {
+    flex-basis: 38px;
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
+  }
+}

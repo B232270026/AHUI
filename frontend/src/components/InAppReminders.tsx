@@ -18,10 +18,16 @@ export interface Reminder {
 interface Props {
   openRequest?: number;
   onRemindersChange?: (reminders: Reminder[]) => void;
+  className?: string;
 }
 
-export default function InAppReminders({ openRequest, onRemindersChange }: Props) {
+export default function InAppReminders(props: Props) {
   const pathname = usePathname();
+
+  return <InAppRemindersContent key={pathname} {...props} />;
+}
+
+function InAppRemindersContent({ openRequest, onRemindersChange, className }: Props) {
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [ready, setReady] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -77,7 +83,10 @@ export default function InAppReminders({ openRequest, onRemindersChange }: Props
   }, [onRemindersChange]);
 
   useEffect(() => {
-    void refresh();
+    let active = true;
+    queueMicrotask(() => {
+      if (active) void refresh();
+    });
     const refreshVisible = () => {
       if (document.visibilityState === "visible") void refresh();
     };
@@ -90,12 +99,10 @@ export default function InAppReminders({ openRequest, onRemindersChange }: Props
       window.removeEventListener("focus", refreshVisible);
       window.removeEventListener("storage", refreshVisible);
       document.removeEventListener("visibilitychange", refreshVisible);
-      ++requestId.current;
+      active = false;
       controller.current?.abort();
     };
-  }, [pathname, refresh]);
-
-  useEffect(() => setOpen(false), [pathname]);
+  }, [refresh]);
 
   useEffect(() => {
     if (openRequest !== lastOpenRequest.current) {
@@ -138,7 +145,7 @@ export default function InAppReminders({ openRequest, onRemindersChange }: Props
             void refresh();
           }
         }}
-        className={`${styles.tab} ${open ? styles.active : ""}`}
+        className={`${styles.tab} ${className ?? ""} ${open ? styles.active : ""}`}
       >
         <span className={styles.tabIcon}>
           <Bell size={21} strokeWidth={open ? 2.5 : 1.8} />

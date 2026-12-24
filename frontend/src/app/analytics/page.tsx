@@ -200,7 +200,7 @@ export default function AnalyticsPage() {
       return;
     }
 
-    void loadRepurchaseMetrics();
+    queueMicrotask(() => void loadRepurchaseMetrics());
 
     api.get("/ml/metrics")
       .then((response) => {

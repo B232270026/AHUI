@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ScanLine,
@@ -83,9 +83,9 @@ function normalizeItem(item: ExtractedItem): ReceiptItem {
 export default function ReceiptPage() {
   const router = useRouter();
 
-  const [householdId, setHouseholdId] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
+  const previewReader = useRef<FileReader | null>(null);
 
   const [receiptId, setReceiptId] = useState("");
   const [storeName, setStoreName] = useState("");
@@ -112,20 +112,7 @@ export default function ReceiptPage() {
       return;
     }
 
-    setHouseholdId(id);
   }, [router]);
-
-  useEffect(() => {
-    if (!file || !file.type.startsWith("image/")) {
-      setPreview("");
-      return;
-    }
-
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
 
   function selectFile(selected: File | undefined) {
     if (!selected) return;
@@ -135,10 +122,26 @@ export default function ReceiptPage() {
       return;
     }
 
+    previewReader.current?.abort();
+    previewReader.current = null;
+    setPreview("");
+
+    if (selected.type.startsWith("image/")) {
+      const reader = new FileReader();
+      previewReader.current = reader;
+      reader.onload = () => {
+        if (previewReader.current === reader && typeof reader.result === "string") {
+          setPreview(reader.result);
+        }
+      };
+      reader.readAsDataURL(selected);
+    }
+
     setFile(selected);
   }
 
   async function scanReceipt() {
+    const householdId = localStorage.getItem("household_id");
     if (!file || !householdId) return;
 
     setLoading(true);
@@ -275,6 +278,8 @@ export default function ReceiptPage() {
   }
 
   function reset() {
+    previewReader.current?.abort();
+    previewReader.current = null;
     setFile(null);
     setPreview("");
     setItems([]);
@@ -404,7 +409,7 @@ export default function ReceiptPage() {
           </div>
 
           <button
-            disabled={!file || loading || !householdId}
+            disabled={!file || loading}
             onClick={scanReceipt}
             className="primary-button mt-5 flex
                        items-center justify-center gap-2"
@@ -755,6 +760,13 @@ export default function ReceiptPage() {
             className="primary-button mt-6"
           >
             Нөөцөө харах
+          </button>
+
+          <button
+            onClick={() => router.push("/budget")}
+            className="secondary-button mt-3"
+          >
+            Төсвөө харах
           </button>
 
           <button

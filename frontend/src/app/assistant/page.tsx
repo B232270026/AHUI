@@ -13,6 +13,8 @@ import {
   Loader2,
   ShoppingCart,
   ShieldCheck,
+  ScanLine,
+  ArrowRight,
 } from "lucide-react";
 
 import api from "@/lib/api";
@@ -37,6 +39,14 @@ interface Reminder {
   priority: string;
 }
 
+interface Product {
+  _id: string;
+  consumption_prediction?: {
+    history_count?: number;
+    prediction_status?: string;
+  };
+}
+
 export default function AssistantPage() {
   const router = useRouter();
 
@@ -45,7 +55,7 @@ export default function AssistantPage() {
     useState<Household | null>(null);
 
   const [budget, setBudget] = useState<Budget | null>(null);
-  const [productCount, setProductCount] = useState(0);
+  const [products, setProducts] = useState<Product[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [advice, setAdvice] = useState("");
 
@@ -91,7 +101,7 @@ export default function AssistantPage() {
 
         setHousehold(currentHousehold);
         setBudget(b.data);
-        setProductCount(p.data.length);
+        setProducts(Array.isArray(p.data) ? p.data : []);
         setReminders(r.data.reminders);
 
       } catch {
@@ -145,7 +155,7 @@ export default function AssistantPage() {
         ]);
 
         setBudget(b.data);
-        setProductCount(p.data.length);
+        setProducts(Array.isArray(p.data) ? p.data : []);
         setReminders(r.data.reminders);
       } catch {
         toast.warning("Зөвлөгөө бэлэн болсон ч дэлгэцийн мэдээлэл шинэчлэгдсэнгүй");
@@ -200,12 +210,12 @@ export default function AssistantPage() {
     {
       icon: Wallet,
       label: "Үлдсэн төсөв",
-      value: `${(budget?.remaining_budget ?? 0).toLocaleString()} ₮`,
+      value: `${(budget?.remaining_budget ?? 0).toLocaleString("mn-MN", { maximumFractionDigits: 0 })} ₮`,
     },
     {
       icon: Package,
       label: "Бүтээгдэхүүн",
-      value: `${productCount} төрөл`,
+      value: `${products.length} төрөл`,
     },
     {
       icon: Bell,
@@ -277,6 +287,33 @@ export default function AssistantPage() {
 
       </div>
 
+      {products.length === 0 ? (
+        <section className="bg-white rounded-2xl p-5 mb-6 border border-[var(--color-border)]">
+          <h2 className="font-semibold">Эхлэхэд туслах нь</h2>
+          <p className="text-sm text-gray-600 mt-2 leading-6">
+            Одоогоор барааны нөөц бүртгэгдээгүй тул AHUI хэрэглээг тооцоолж, дуусах хугацааг таамаглах боломжгүй байна. Бодит үлдэгдлээ нэмэх эсвэл худалдан авалтын баримтаа бүртгүүлээрэй.
+          </p>
+          <div className="flex flex-wrap gap-3 mt-4">
+            <button type="button" onClick={() => router.push("/inventory")} className="primary-button inline-flex items-center gap-2">
+              <Package size={18} /> Нөөц нэмэх <ArrowRight size={16} />
+            </button>
+            <button type="button" onClick={() => router.push("/receipt")} className="secondary-button inline-flex items-center gap-2">
+              <ScanLine size={18} /> Баримт бүртгэх
+            </button>
+          </div>
+        </section>
+      ) : products.some((product) => product.consumption_prediction?.prediction_status !== "estimated") ? (
+        <section className="bg-white rounded-2xl p-5 mb-6 border border-[var(--color-border)]">
+          <h2 className="font-semibold">Хэрэглээний мэдээллээ бүрдүүлээрэй</h2>
+          <p className="text-sm text-gray-600 mt-2 leading-6">
+            Зарим бараанд дуусах хугацааг тооцоход хангалттай хэрэглээний бүртгэл алга. Үлдэгдлээ бодитоор шинэчилж байгаарай; мэдээлэл цугларсны дараа таамаг гарна.
+          </p>
+          <button type="button" onClick={() => router.push("/inventory")} className="secondary-button mt-4 inline-flex items-center gap-2">
+            Нөөцөө шалгах <ArrowRight size={16} />
+          </button>
+        </section>
+      ) : null}
+
       {/* Reminders */}
 
       {reminders.length > 0 && (
@@ -312,6 +349,12 @@ export default function AssistantPage() {
         </section>
       )}
 
+      {reminders.length === 0 && products.length > 0 && (
+        <p className="text-sm text-gray-600 mb-6">
+          Одоогоор худалдан авах сануулга алга. Энэ нь бүх бараа удаан хугацаанд хүрэлцэнэ гэсэн баталгаа биш; бүртгэсэн үлдэгдлээ үе үе шалгаарай.
+        </p>
+      )}
+
       {/* AI Advice */}
 
       <section className="bg-white rounded-3xl p-6 mb-5">
@@ -328,7 +371,7 @@ export default function AssistantPage() {
             </h2>
 
             <p className="text-xs text-gray-500">
-              Powered by Gemini AI
+              Таны өрхийн мэдээлэлд тулгуурласан зөвлөгөө
             </p>
           </div>
 
@@ -445,38 +488,14 @@ export default function AssistantPage() {
 
         <p className="text-xs text-gray-600 leading-5">
           Зөвлөгөө боловсруулахад өрхийн хэрэглээ,
-          нөөц, төсвийн мэдээллийг Gemini AI-д
-          дамжуулна. AI-ийн зөвлөгөө алдаатай байж
+          нөөц, төсвийн мэдээллийг AI үйлчилгээ боловсруулна.
+          Зөвлөгөө алдаатай байж
           болох тул эцсийн шийдвэрийг хэрэглэгч гаргана.
           AHUI автоматаар худалдан авалт хийхгүй.
         </p>
 
       </div>
 
-
-      <div className="bg-white rounded-3xl p-5 mt-6 mb-6">
-
-        <p className="text-xs font-bold text-[#b28a4d]">
-            AHUI MACHINE LEARNING
-        </p>
-
-        <h2 className="font-bold text-lg mt-2">
-            Худалдан авалтын шинжилгээ
-        </h2>
-
-        <p className="text-sm text-gray-500 mt-2">
-            Өөрсдийн сургасан Logistic Regression
-            загварын үр дүн болон үнэлгээтэй танилцах.
-        </p>
-
-        <button
-            onClick={() => router.push("/analytics")}
-            className="primary-button mt-4"
-        >
-            ML шинжилгээ хийх
-        </button>
-
-      </div>
 
       <BottomNav />
 

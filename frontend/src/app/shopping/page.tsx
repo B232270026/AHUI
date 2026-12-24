@@ -32,6 +32,7 @@ interface ShoppingItem {
   estimated_current_quantity?: number | null;
   quantity_basis?: "recorded" | "forecast";
   priority: string;
+  purchase_priority?: "essential" | "regular" | "optional";
   status: string;
   message: string;
   estimated_days_remaining: number | null;
@@ -52,6 +53,12 @@ const units: Record<string, string> = {
   ml: "мл",
   pcs: "ш",
 };
+
+function purchasePriorityLabel(item: ShoppingItem) {
+  if (item.purchase_priority === "essential") return "Зайлшгүй хэрэгцээ";
+  if (item.purchase_priority === "optional") return "Сонголтот";
+  return item.priority === "high" ? "Нөөцөө шалгах" : "Төлөвлөх";
+}
 
 export default function ShoppingPage() {
   const router = useRouter();
@@ -123,6 +130,14 @@ export default function ShoppingPage() {
       price < 0
     ) {
       toast.error("Хэмжээ болон үнээ шалгана уу");
+      return;
+    }
+
+    // When the product has no known price, a zero-filled input must not be
+    // accepted as a completed purchase: that would create a purchase record
+    // with zero spend, so the monthly budget would appear unchanged.
+    if (selected.price_known === false && price <= 0) {
+      toast.error("Бодитоор төлсөн үнийг оруулна уу.");
       return;
     }
 
@@ -308,14 +323,14 @@ export default function ShoppingPage() {
 
                 <span
                   className={`inline-block rounded-full px-3 py-1 mt-2 text-xs ${
-                    item.priority === "high"
+                    item.purchase_priority === "essential" && item.priority === "high"
                       ? "bg-red-50 text-red-600"
-                      : "bg-amber-50 text-amber-700"
+                      : item.purchase_priority === "optional"
+                        ? "bg-gray-100 text-gray-700"
+                        : "bg-amber-50 text-amber-700"
                   }`}
                 >
-                  {item.priority === "high"
-                    ? "Яаралтай"
-                    : "Удахгүй авах"}
+                  {purchasePriorityLabel(item)}
                 </span>
               </div>
 
@@ -333,7 +348,11 @@ export default function ShoppingPage() {
 
               <div>
                 {item.current_quantity <= 0 ? (
-                  <p className="text-sm font-medium text-red-700">Бүртгэгдсэн нөөц дууссан.</p>
+                  <p className={`text-sm font-medium ${item.purchase_priority === "optional" ? "text-gray-700" : "text-red-700"}`}>
+                    {item.purchase_priority === "optional"
+                      ? "Үлдэгдэл дууссан. Дахин авах эсэхээ та өөрөө шийдээрэй."
+                      : "Бүртгэгдсэн нөөц дууссан."}
+                  </p>
                 ) : item.estimated_days_remaining != null && Number.isFinite(item.estimated_days_remaining) ? (
                   <>
                     <p className="text-sm font-medium text-[#292542]">
