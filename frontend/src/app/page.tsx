@@ -58,12 +58,6 @@ export default function Home() {
             priority
           />
 
-          <Link
-            href="/login"
-            className="text-sm font-semibold border border-[#D9D1E5] rounded-full px-6 py-3 hover:bg-white transition"
-          >
-            Нэвтрэх
-          </Link>
         </header>
 
         {/* Hero */}
@@ -100,12 +94,6 @@ export default function Home() {
                 <ArrowRight size={19} />
               </Link>
 
-              <Link
-                href="/login"
-                className="flex items-center justify-center px-8 py-4 rounded-2xl border border-[#D9D1E5] font-semibold hover:bg-white transition"
-              >
-                Нэвтрэх
-              </Link>
             </div>
 
             <div className="grid grid-cols-2 gap-4 mt-10">
